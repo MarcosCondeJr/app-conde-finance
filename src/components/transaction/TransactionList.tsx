@@ -1,29 +1,46 @@
 import type { TableProps } from "@/types/common/TableProps";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
 import type { Transaction } from "@/types/transaction/Transaction";
-import { TransactionListSkeleton } from "./TransactionListSkeleton";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
-import { Building2, MoreHorizontalIcon, Pen, Trash2 } from "lucide-react";
-import { formatDateBr, formatCurrency } from "@/utils/masks";
 import { TransactionType } from "@/types/transaction/TransactionType";
+import { formatCurrency } from "@/utils/masks";
+import { cn } from "@/lib/utils";
+import { format, isToday, isYesterday } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { ArrowDownLeft, ArrowUpRight, Receipt } from "lucide-react";
+import { EmptyState } from "../common/EmptyState";
+import { ItemMenu } from "../common/ItemMenu";
+import { TransactionListSkeleton } from "./TransactionListSkeleton";
 
 function parseAmount(value: string) {
   const parsedValue = Number(value);
   return Number.isNaN(parsedValue) ? 0 : parsedValue;
+}
+
+function groupByDay(items: Transaction[]) {
+  const groups = new Map<string, Transaction[]>();
+
+  for (const transaction of items) {
+    const key = transaction.transactionDate.slice(0, 10);
+    groups.set(key, [...(groups.get(key) ?? []), transaction]);
+  }
+
+  return Array.from(groups.entries());
+}
+
+function dayLabel(key: string) {
+  const date = new Date(`${key}T00:00:00`);
+
+  if (isToday(date)) return "Hoje";
+  if (isYesterday(date)) return "Ontem";
+  return format(date, "EEEE, dd 'de' MMMM", { locale: ptBR });
+}
+
+function dailyNet(transactions: Transaction[]) {
+  return transactions.reduce((total, transaction) => {
+    const amount = parseAmount(transaction.amount);
+    return transaction.transactionType === TransactionType.REVENUE
+      ? total + amount
+      : total - amount;
+  }, 0);
 }
 
 export function TransactionList({
@@ -31,93 +48,92 @@ export function TransactionList({
   isLoading,
   onEdit,
   onDelete,
+  onCreate,
 }: TableProps<Transaction>) {
+  if (isLoading) {
+    return <TransactionListSkeleton />;
+  }
+
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        icon={Receipt}
+        title="Nenhuma transação por aqui"
+        description="Registre receitas e despesas para acompanhar seu dinheiro."
+        actionLabel="Adicionar transação"
+        onAction={onCreate}
+      />
+    );
+  }
+
   return (
-    <div className="rounded-xl border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Conta</TableHead>
-            <TableHead>Categoria</TableHead>
-            <TableHead>Método</TableHead>
-            <TableHead>Data</TableHead>
-            <TableHead>Valor</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        {isLoading ? (
-          <TransactionListSkeleton />
-        ) : data.length === 0 ? (
-          <TableCell colSpan={6} className="h-15 text-center">
-            Nenhuma categoria encontrada.
-          </TableCell>
-        ) : (
-          data.map((transaction) => {
-            return (
-              <TableRow key={transaction.id} className="h-14">
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                      <Building2 className="h-4 w-4 text-muted-foreground" />
-                    </div>
+    <div className="space-y-8">
+      {groupByDay(data).map(([key, transactions]) => {
+        const net = dailyNet(transactions);
 
-                    <div className="flex flex-col">
-                      <span className="font-medium leading-none">
-                        {transaction.account.bank.name}
-                      </span>
-                      <span className="mt-1 text-xs text-muted-foreground">
-                        Código: {transaction.account.bank.code}
-                      </span>
-                    </div>
-                  </div>
-                </TableCell>
+        return (
+          <section key={key} className="space-y-3">
+            <div className="flex items-baseline justify-between px-1">
+              <h3 className="text-xs font-medium capitalize tracking-wide text-muted-foreground">
+                {dayLabel(key)}
+              </h3>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {formatCurrency(net)}
+              </span>
+            </div>
 
-                <TableCell>{transaction.category.name}</TableCell>
+            <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm">
+              {transactions.map((transaction) => {
+                const isRevenue =
+                  transaction.transactionType === TransactionType.REVENUE;
+                const Icon = isRevenue ? ArrowUpRight : ArrowDownLeft;
 
-                <TableCell>{transaction.paymentMethod}</TableCell>
-
-                <TableCell>{formatDateBr(transaction.transactionDate)}</TableCell>
-
-                <TableCell>
-                  <span
-                    className={`font-medium ${
-                      transaction.transactionType == TransactionType.REVENUE ? "text-green-600" : "text-red-500"
-                    }`}
+                return (
+                  <li
+                    key={transaction.id}
+                    className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-muted/40"
                   >
-                    {formatCurrency(parseAmount(transaction.amount))}
-                  </span>
-                </TableCell>
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                        isRevenue
+                          ? "bg-chart-2/15 text-chart-2"
+                          : "bg-destructive/10 text-destructive",
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
 
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8">
-                        <MoreHorizontalIcon />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit?.(transaction)}>
-                        <Pen />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete?.(transaction)}
-                      >
-                        <Trash2 />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            );
-          })
-        )}
-        <TableBody></TableBody>
-      </Table>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">
+                        {transaction.description || transaction.category.name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {transaction.category.name} · {transaction.account.bank.name} ·{" "}
+                        {transaction.paymentMethod}
+                      </p>
+                    </div>
+
+                    <span
+                      className={cn(
+                        "shrink-0 font-semibold tabular-nums",
+                        isRevenue ? "text-chart-2" : "text-destructive",
+                      )}
+                    >
+                      {isRevenue ? "+" : "−"} {formatCurrency(parseAmount(transaction.amount))}
+                    </span>
+
+                    <ItemMenu
+                      onEdit={() => onEdit?.(transaction)}
+                      onDelete={() => onDelete?.(transaction)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

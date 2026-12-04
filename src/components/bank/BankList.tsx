@@ -1,134 +1,59 @@
-import { Building2, MoreHorizontalIcon, Pen, PowerIcon, Trash2 } from "lucide-react";
-import { Button } from "../ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
+import { Building2 } from "lucide-react";
 import type { Bank } from "@/types/bank/Bank";
-import { BankListSkeleton } from "./BankListSkeleton";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { ActiveBadge } from "../common/ActiveBadge";
 import type { TableProps } from "@/types/common/TableProps";
+import { ActiveBadge } from "../common/ActiveBadge";
+import { EmptyState } from "../common/EmptyState";
+import { ItemMenu } from "../common/ItemMenu";
+import { BankListSkeleton } from "./BankListSkeleton";
 
 export function BankList({
   data,
   isLoading,
   onEdit,
   onDelete,
+  onCreate,
 }: TableProps<Bank>) {
+  if (isLoading) {
+    return <BankListSkeleton />;
+  }
+
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        icon={Building2}
+        title="Nenhum banco por aqui"
+        description="Cadastre os bancos onde você tem conta."
+        actionLabel="Adicionar banco"
+        onAction={onCreate}
+      />
+    );
+  }
+
   return (
-    <div className="rounded-xl border bg-background">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-30">
-              <button
-                type="button"
-                className="flex items-center gap-1 font-medium text-foreground"
-              >
-                Código
-              </button>
-            </TableHead>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {data.map((bank) => (
+        <article
+          key={bank.id}
+          className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-shadow duration-300 hover:shadow-md"
+        >
+          <div className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 px-2 font-display text-sm font-semibold text-primary">
+            {bank.code}
+          </div>
 
-            <TableHead>
-              <button
-                type="button"
-                className="flex items-center gap-1 font-medium text-foreground"
-              >
-                Nome
-              </button>
-            </TableHead>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{bank.name}</p>
+            <div className="mt-1">
+              <ActiveBadge active={bank.active} />
+            </div>
+          </div>
 
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {isLoading ? (
-            <BankListSkeleton />
-          ) : data.length === 0 ? (
-            <TableRow>
-              <TableCell
-                colSpan={4}
-                className="h-15 text-center text-muted-foreground"
-              >
-                Nenhum banco encontrado.
-              </TableCell>
-            </TableRow>
-          ) : (
-            data.map((bank) => (
-              <TableRow
-                key={bank.id}
-                className="transition-colors hover:bg-muted/40"
-              >
-                <TableCell>
-                  <span className="font-semibold text-foreground/90">
-                    {bank.code}
-                  </span>
-                </TableCell>
-
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                      <Building2 className="h-4 w-4 text-muted-foreground" />
-                    </div>
-
-                    <div className="flex flex-col">
-                      <span className="font-medium leading-none">
-                        {bank.name}
-                      </span>
-                    </div>
-                  </div>
-                </TableCell>
-
-                <TableCell>
-                  <ActiveBadge active={bank.active} />
-                </TableCell>
-
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8">
-                        <MoreHorizontalIcon />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit?.(bank)}>
-                        <Pen />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <PowerIcon />
-                        {bank.active ? "Desativar" : "Ativar"}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete?.(bank)}
-                      >
-                        <Trash2 />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+          <ItemMenu
+            onEdit={() => onEdit?.(bank)}
+            onDelete={() => onDelete?.(bank)}
+            toggle={{ active: bank.active }}
+          />
+        </article>
+      ))}
     </div>
   );
 }

@@ -103,6 +103,7 @@ export default function CategoryPage() {
       <CategoryFiltersForm filters={filters} onClear={clearFilters} />
 
       <CategoryList
+        onCreate={handleOpenCreate}
         data={categories}
         isLoading={isLoading}
         onEdit={handleOpenEdit}

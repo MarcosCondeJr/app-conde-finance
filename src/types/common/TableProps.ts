@@ -3,4 +3,5 @@ export type TableProps<T> = {
   isLoading: boolean;
   onEdit?: (item: T) => void;
   onDelete?: (item: T) => void;
+  onCreate?: () => void;
 };

@@ -104,6 +104,7 @@ export default function TransactionPage() {
       />
 
       <TransactionList
+        onCreate={handleOpenCreate}
         data={transactions}
         isLoading={isLoading}
         onEdit={handleOpenEdit}
