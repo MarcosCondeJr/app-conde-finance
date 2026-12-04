@@ -1,4 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { motion } from "motion/react";
+import { useAuth } from "@/contexts/AuthContext";
 import { BalanceAccountChart } from "@/components/dashboard/BalanceAccountChart";
 import { ChartContainar } from "@/components/dashboard/ChartContainar";
 import { DashboardTotalsCard } from "@/components/dashboard/DashboardTotalsCard";
@@ -17,7 +21,22 @@ function parseCurrencyNumber(value?: string) {
   return Number.isNaN(parsedValue) ? 0 : parsedValue;
 }
 
+function FadeIn({ delay = 0, children }: { delay?: number; children: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function DashboardPage() {
+  const { user } = useAuth();
+  const firstName = user?.name?.split(" ")[0] ?? "";
+  const monthLabel = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
   const { accounts, isLoading: isLoadingAccounts } = useAccount();
   const { categories, isLoading: isLoadingCategories } = useCategory();
   const { transactions, isLoading: isLoadingTransactions } = useTransaction();
@@ -57,44 +76,55 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Acompanhe suas receitas, despesas e saldos por conta.
+    <div className="space-y-8">
+      <FadeIn>
+        <p className="text-sm font-medium text-primary">
+          {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
         </p>
-      </div>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">
+          {firstName ? `Olá, ${firstName}` : "Olá"}
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          Um resumo rápido do seu dinheiro.
+        </p>
+      </FadeIn>
 
-      <DashboardTotalsCard />
+      <FadeIn delay={0.08}>
+        <DashboardTotalsCard />
+      </FadeIn>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <FadeIn delay={0.16}>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <ChartContainar
+            title="Receitas x despesas"
+            description="Evolução mensal das movimentações cadastradas."
+            isLoading={isLoadingTransactions}
+          >
+            <RevenueExpenseChart transactions={transactionChartData} />
+          </ChartContainar>
+
+          <ChartContainar
+            title="Saldo por conta"
+            description="Comparativo de saldo atual entre suas contas."
+            isLoading={isLoadingAccounts}
+          >
+            <BalanceAccountChart accounts={accountChartData} />
+          </ChartContainar>
+        </div>
+      </FadeIn>
+
+      <FadeIn delay={0.24}>
         <ChartContainar
-          title="Receitas x despesas"
-          description="Evolução mensal das movimentações cadastradas."
-          isLoading={isLoadingTransactions}
+          title="Despesas por categoria"
+          description="Top 5 categorias com maior volume de despesas."
+          isLoading={isLoadingTransactions || isLoadingCategories}
         >
-          <RevenueExpenseChart transactions={transactionChartData} />
+          <ExpenseCategoriesChart
+            transactions={transactionChartData}
+            categories={categoryChartData}
+          />
         </ChartContainar>
-
-        <ChartContainar
-          title="Saldo por conta"
-          description="Comparativo de saldo atual entre suas contas."
-          isLoading={isLoadingAccounts}
-        >
-          <BalanceAccountChart accounts={accountChartData} />
-        </ChartContainar>
-      </div>
-
-      <ChartContainar
-        title="Despesas por categoria"
-        description="Top 5 categorias com maior volume de despesas."
-        isLoading={isLoadingTransactions || isLoadingCategories}
-      >
-        <ExpenseCategoriesChart
-          transactions={transactionChartData}
-          categories={categoryChartData}
-        />
-      </ChartContainar>
+      </FadeIn>
     </div>
   );
 }
