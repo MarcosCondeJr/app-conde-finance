@@ -70,7 +70,7 @@ export function NavUser({ user, logout }: {
           <DropdownMenuContent
             className="min-w-56 rounded-lg p-1"
             align="end"
-            side="right"
+            side="bottom"
             sideOffset={8}
           >
             <DropdownMenuLabel className="p-0 font-normal">
