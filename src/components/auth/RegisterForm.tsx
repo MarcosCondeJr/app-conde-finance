@@ -69,7 +69,7 @@ export function RegisterForm({
           <form onSubmit={handleSubmit(onResgister)} className="p-6">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Crie sua conta</h1>
+                <h1 className="font-display text-3xl font-semibold tracking-tight">Crie sua conta</h1>
                 <p className="text-muted-foreground text-sm text-balance">
                   Insira as informações abaixo para criar sua conta.
                 </p>

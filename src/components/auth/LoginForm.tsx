@@ -59,7 +59,7 @@ export function LoginForm({
           <form onSubmit={handleSubmit(onSubmit)} className="p-6 md:p-8">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Bem vindo</h1>
+                <h1 className="font-display text-3xl font-semibold tracking-tight">Bem vindo</h1>
                 <p className="text-muted-foreground text-balance">
                   Faça login na sua conta da Conde Finance.
                 </p>
