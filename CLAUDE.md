@@ -84,15 +84,3 @@ Rotas em `paths.ts`: `/login`, `/register`, `/home` (dashboard), `/banks`, `/acc
   com nginx e publica no servidor (porta 3000).
 - `develop` não dispara deploy. Só a `main` publica em produção, por isso ela só recebe o que você aprovar.
 
-## Estado do trabalho (atualizar ao mexer)
-
-- Branch atual: `develop` (criada a partir da `main`, sem commits próprios).
-- **Redesign visual em andamento, ainda sem commit.** Arquivos alterados: `src/index.css` (tema, removidas as
-  sobras do template Vite), `src/components/layout/Layout.tsx` (sidebar, cabeçalho e container),
-  `src/components/dashboard/DashboardTotalsCard.tsx` (cores do tema).
-- Pendências conhecidas, sem decisão ainda:
-  - Os totais do dashboard usam valores fixos (12, 5, R$ 10.000,00, 45). Ligá-los aos dados reais é uma
-    mudança funcional.
-  - `src/App.tsx` e `src/App.css` não são usados por nenhuma rota. Podem ser removidos após aprovação.
-  - `src/components/category/CategoryForm.tsx` tem uma alteração de espaços que não faz parte do redesign.
-  - O erro de TypeScript em `useUser.ts` bloqueia `npm run build`.
