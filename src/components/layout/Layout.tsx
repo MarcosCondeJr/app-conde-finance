@@ -1,13 +1,17 @@
 import {
-  Building2,
   LayoutDashboard,
   Laptop,
   Moon,
+  Plus,
   Receipt,
   Sun,
   Tags,
   Wallet,
 } from "lucide-react";
+import { TransactionForm } from "../transaction/TransactionForm";
+import { useAccountOptions } from "@/hooks/useAccountOptions";
+import { useCategoryOptions } from "@/hooks/useCategoryOptions";
+import { useCreateTransaction } from "@/hooks/useCreateTransaction";
 import { PATHS } from "../../routes/paths";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
@@ -27,7 +31,6 @@ import {
 
 const navItems = [
   { path: PATHS.home, label: "Dashboard", icon: LayoutDashboard },
-  { path: PATHS.banks, label: "Bancos", icon: Building2 },
   { path: PATHS.accounts, label: "Contas", icon: Wallet },
   { path: PATHS.categories, label: "Categorias", icon: Tags },
   { path: PATHS.transactions, label: "Transações", icon: Receipt },
@@ -52,12 +55,43 @@ export function Layout() {
   const selectedTheme = mounted ? (theme ?? "system") : "system";
   const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
 
-  const visibleItems = navItems.filter(
-    (item) => !(user?.role == "USER" && item.path == PATHS.banks),
-  );
+  const visibleItems = navItems;
   const currentLabel =
     navItems.find((item) => item.path === location.pathname)?.label ??
     "Dashboard";
+
+  const [quickOpen, setQuickOpen] = useState(false);
+  const createTransaction = useCreateTransaction();
+  const { accountsOptions } = useAccountOptions();
+  const { categoriesOptions } = useCategoryOptions();
+
+  function renderDockItem(item: (typeof navItems)[number]) {
+    const Icon = item.icon;
+    const isActive = location.pathname === item.path;
+
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        className={cn(
+          "relative flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm",
+          isActive
+            ? "font-medium text-primary-foreground"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="dock-pill"
+            className="absolute inset-0 rounded-2xl bg-primary shadow-md shadow-primary/30"
+            transition={{ type: "spring", stiffness: 380, damping: 34 }}
+          />
+        )}
+        <Icon className="relative z-10 h-5 w-5 sm:h-4 sm:w-4" />
+        <span className="relative z-10 truncate">{item.label}</span>
+      </Link>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -136,34 +170,30 @@ export function Layout() {
       </main>
 
       <nav className="fixed bottom-5 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-[0_20px_50px_-16px_rgba(90,60,180,0.45)] backdrop-blur-xl">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path;
+        {visibleItems.slice(0, 2).map(renderDockItem)}
 
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "relative flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm",
-                isActive
-                  ? "font-medium text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="dock-pill"
-                  className="absolute inset-0 rounded-2xl bg-primary shadow-md shadow-primary/30"
-                  transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                />
-              )}
-              <Icon className="relative z-10 h-5 w-5 sm:h-4 sm:w-4" />
-              <span className="relative z-10 truncate">{item.label}</span>
-            </Link>
-          );
-        })}
+        <button
+          type="button"
+          onClick={() => setQuickOpen(true)}
+          aria-label="Nova transação"
+          className="mx-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/35 transition-transform duration-200 hover:scale-105 active:scale-95"
+        >
+          <Plus className="h-5 w-5" />
+        </button>
+
+        {visibleItems.slice(2).map(renderDockItem)}
       </nav>
+
+      <TransactionForm
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        onSave={async (payload) => {
+          await createTransaction(payload);
+        }}
+        onEdit={async () => undefined}
+        accountsOptions={accountsOptions}
+        categoriesOptions={categoriesOptions}
+      />
     </div>
   );
 }

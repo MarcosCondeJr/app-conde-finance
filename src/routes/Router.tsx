@@ -7,7 +7,6 @@ import { Layout } from "../components/layout/Layout";
 import DashboardPage from "../pages/DashboardPage";
 import Register from "@/pages/Register";
 import NotFoundPage from "@/pages/NotFoundPage";
-import BanksPage from "@/pages/BankPage";
 import AccountPage from "@/pages/AccountPage";
 import CategoryPage from "@/pages/CategoryPage";
 import TransactionPage from "@/pages/TransactionPage";
@@ -30,7 +29,6 @@ export const router = createBrowserRouter([
                 element: <Layout />,
                 children: [
                     { path: PATHS.home, element: <DashboardPage /> },
-                    { path: PATHS.banks, element: <BanksPage /> },
                     { path: PATHS.accounts, element: <AccountPage /> },
                     { path: PATHS.categories, element: <CategoryPage /> },
                     { path: PATHS.transactions, element: <TransactionPage /> },
