@@ -109,6 +109,7 @@ export default function AccountPage() {
       />
 
       <AccountList
+        onCreate={handleOpenCreate}
         data={accounts}
         isLoading={isLoading}
         onEdit={handleOpenEdit}

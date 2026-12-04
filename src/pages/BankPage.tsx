@@ -104,6 +104,7 @@ export default function BanksPage() {
       />
 
       <BankList
+        onCreate={handleOpenCreate}
         data={banks}
         isLoading={isLoading}
         onEdit={handleOpenEdit}

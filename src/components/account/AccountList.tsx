@@ -1,25 +1,12 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
-import { Button } from "../ui/button";
 import type { Account } from "@/types/account/Account";
-import { Building2, MoreHorizontalIcon, Pen, PowerIcon, Trash2 } from "lucide-react";
-import { AccountListSkeleton } from "./AccountListSkeleton";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { ActiveBadge } from "../common/ActiveBadge";
 import type { TableProps } from "@/types/common/TableProps";
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
+import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/utils/masks";
+import { Building2, Wallet } from "lucide-react";
+import { ActiveBadge } from "../common/ActiveBadge";
+import { EmptyState } from "../common/EmptyState";
+import { ItemMenu } from "../common/ItemMenu";
+import { AccountListSkeleton } from "./AccountListSkeleton";
 
 function parseAmount(value: string) {
   const parsedValue = Number(value);
@@ -31,100 +18,71 @@ export function AccountList({
   isLoading,
   onEdit,
   onDelete,
+  onCreate,
 }: TableProps<Account>) {
+  if (isLoading) {
+    return <AccountListSkeleton />;
+  }
+
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        icon={Wallet}
+        title="Nenhuma conta por aqui"
+        description="Cadastre uma conta para acompanhar o saldo."
+        actionLabel="Adicionar conta"
+        onAction={onCreate}
+      />
+    );
+  }
+
   return (
-    <div className="rounded-xl border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Banco</TableHead>
-            <TableHead>Descrição</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Saldo</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {data.map((account) => {
+        const balance = parseAmount(account.balance);
 
-        <TableBody>
-          {isLoading ? (
-            <AccountListSkeleton />
-          ) : data.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="h-15 text-center">
-                Nenhuma conta encontrada.
-              </TableCell>
-            </TableRow>
-          ) : (
-            data.map((account) => {
-              const balance = parseAmount(account.balance);
+        return (
+          <article
+            key={account.id}
+            className="flex flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Building2 className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{account.bank.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {account.description || `Código ${account.bank.code}`}
+                  </p>
+                </div>
+              </div>
 
-              return (
-              <TableRow key={account.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                        <Building2 className="h-4 w-4 text-muted-foreground" />
-                      </div>
+              <ItemMenu
+                onEdit={() => onEdit?.(account)}
+                onDelete={() => onDelete?.(account)}
+                toggle={{ active: account.active }}
+              />
+            </div>
 
-                      <div className="flex flex-col">
-                        <span className="font-medium leading-none">
-                          {account.bank.name}
-                        </span>
-                        <span className="mt-1 text-xs text-muted-foreground">
-                          Código: {account.bank.code}
-                        </span>
-                      </div>
-                    </div>
-                  </TableCell>
-                <TableCell>{account.description}</TableCell>
-
-                <TableCell>
-                  <ActiveBadge active={account.active} />
-                </TableCell>
-
-                <TableCell>
-                  <span
-                    className={`font-medium ${
-                      balance >= 0 ? "text-green-600" : "text-red-500"
-                    }`}
-                  >
-                    {formatCurrency(balance)}
-                  </span>
-                </TableCell>
-
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8">
-                        <MoreHorizontalIcon />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit?.(account)}>
-                        <Pen />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <PowerIcon />
-                        {account.active ? "Desativar" : "Ativar"}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete?.(account)}
-                      >
-                        <Trash2 />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            )})
-          )}
-        </TableBody>
-      </Table>
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">Saldo</p>
+                <p
+                  className={cn(
+                    "font-display text-2xl font-semibold tracking-tight tabular-nums",
+                    balance >= 0 ? "text-chart-2" : "text-destructive",
+                  )}
+                >
+                  {formatCurrency(balance)}
+                </p>
+              </div>
+              <ActiveBadge active={account.active} />
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }

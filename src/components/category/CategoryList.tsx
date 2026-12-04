@@ -1,85 +1,72 @@
+import { ArrowDownCircle, ArrowUpCircle, Tags } from "lucide-react";
 import type { Category } from "@/types/category/Category";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
-import { CategoryListSkeleton } from "./CategoryListSkeleton";
-import { MoreHorizontalIcon, Pen, Trash2 } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { Button } from "../ui/button";
-import { CategoryTypeBadge } from "../common/CategoryTypeBadge";
+import { CategoryType } from "@/types/category/CategoryType";
 import type { TableProps } from "@/types/common/TableProps";
+import { cn } from "@/lib/utils";
+import { CategoryTypeBadge } from "../common/CategoryTypeBadge";
+import { EmptyState } from "../common/EmptyState";
+import { ItemMenu } from "../common/ItemMenu";
+import { CategoryListSkeleton } from "./CategoryListSkeleton";
 
 export function CategoryList({
   data,
   isLoading,
   onEdit,
   onDelete,
+  onCreate,
 }: TableProps<Category>) {
-  return (
-    <div className="rounded-xl border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nome</TableHead>
-            <TableHead>Tipo de categoria</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
+  if (isLoading) {
+    return <CategoryListSkeleton />;
+  }
 
-        <TableBody>
-          {isLoading ? (
-            <CategoryListSkeleton />
-          ) : data.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="h-15 text-center">
-                Nenhuma categoria encontrada.
-              </TableCell>
-            </TableRow>
-          ) : (
-            data.map((category) => {
-              return ( 
-                <TableRow key={category.id} className="h-14">
-                  <TableCell className="font-medium">
-                    {category.name}
-                  </TableCell>
-                  <TableCell>
-                    <CategoryTypeBadge type={category.categoryType} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8">
-                        <MoreHorizontalIcon />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit?.(category)}>
-                        <Pen />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onDelete?.(category)}
-                      >
-                        <Trash2 />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-                </TableRow>
-              )
-            })
-          )}
-        </TableBody>
-      </Table>
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        icon={Tags}
+        title="Nenhuma categoria por aqui"
+        description="Crie categorias para organizar suas receitas e despesas."
+        actionLabel="Adicionar categoria"
+        onAction={onCreate}
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {data.map((category) => {
+        const isExpense = category.categoryType === CategoryType.EXPENSE;
+        const Icon = isExpense ? ArrowDownCircle : ArrowUpCircle;
+
+        return (
+          <article
+            key={category.id}
+            className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-shadow duration-300 hover:shadow-md"
+          >
+            <div
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                isExpense
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-chart-2/15 text-chart-2",
+              )}
+            >
+              <Icon className="h-5 w-5" />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{category.name}</p>
+              <div className="mt-1">
+                <CategoryTypeBadge type={category.categoryType} />
+              </div>
+            </div>
+
+            <ItemMenu
+              onEdit={() => onEdit?.(category)}
+              onDelete={() => onDelete?.(category)}
+            />
+          </article>
+        );
+      })}
     </div>
   );
 }
