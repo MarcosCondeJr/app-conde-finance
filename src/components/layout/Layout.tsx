@@ -4,6 +4,7 @@ import {
   Moon,
   Plus,
   Receipt,
+  Repeat,
   Sun,
   Tags,
   Wallet,
@@ -34,6 +35,7 @@ const navItems = [
   { path: PATHS.accounts, label: "Contas", icon: Wallet },
   { path: PATHS.categories, label: "Categorias", icon: Tags },
   { path: PATHS.transactions, label: "Transações", icon: Receipt },
+  { path: PATHS.recurring, label: "Recorrentes", icon: Repeat },
 ];
 
 export function Layout() {
@@ -56,9 +58,10 @@ export function Layout() {
   const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
 
   const visibleItems = navItems;
+  const isPathActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
   const currentLabel =
-    navItems.find((item) => item.path === location.pathname)?.label ??
-    "Dashboard";
+    navItems.find((item) => isPathActive(item.path))?.label ?? "Dashboard";
 
   const [quickOpen, setQuickOpen] = useState(false);
   const createTransaction = useCreateTransaction();
@@ -67,7 +70,7 @@ export function Layout() {
 
   function renderDockItem(item: (typeof navItems)[number]) {
     const Icon = item.icon;
-    const isActive = location.pathname === item.path;
+    const isActive = isPathActive(item.path);
 
     return (
       <Link

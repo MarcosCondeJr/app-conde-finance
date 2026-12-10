@@ -78,7 +78,10 @@ export function useAccount() {
       return await AccountService.updateAccount(id, payload);
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["get-accounts"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get-accounts"] }),
+        queryClient.invalidateQueries({ queryKey: ["get-accountoptions"] }),
+      ]);
     },
     onError: (error) => {
       console.error("Erro ao editar a conta:", error);
@@ -90,7 +93,10 @@ export function useAccount() {
       return await AccountService.deleteAccount(id);
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["get-accounts"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["get-accounts"] }),
+        queryClient.invalidateQueries({ queryKey: ["get-accountoptions"] }),
+      ]);
     },
     onError: (error) => {
       console.error("Erro ao remover a conta:", error);
