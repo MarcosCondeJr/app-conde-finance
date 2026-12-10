@@ -1,4 +1,3 @@
-import { CreditCardSection } from "@/components/creditcard/CreditCardSection";
 import { AccountFiltersForm } from "@/components/account/AccountFiltersForm";
 import AccountForm from "@/components/account/AccountForm";
 import { AccountList } from "@/components/account/AccountList";
@@ -124,8 +123,6 @@ export default function AccountPage() {
           totalElements={totalElements}
         />
       )}
-
-      <CreditCardSection />
 
       <DeleteConfirmDialog
         open={openDeleteDialog}

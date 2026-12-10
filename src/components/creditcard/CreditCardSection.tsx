@@ -15,9 +15,15 @@ import { CreditCardList } from "./CreditCardList";
 import { InvoiceDetailDialog } from "./InvoiceDetailDialog";
 import { InvoiceListDialog } from "./InvoiceListDialog";
 
-export function CreditCardSection() {
-  const { cards, isLoading, createCard, updateCard, removeCard } = useCreditCard();
+type CreditCardSectionProps = {
+  accountId: string;
+  accountActive: boolean;
+};
+
+export function CreditCardSection({ accountId, accountActive }: CreditCardSectionProps) {
+  const { cards: allCards, isLoading, createCard, updateCard, removeCard } = useCreditCard();
   const { accountsOptions } = useAccountOptions();
+  const cards = allCards.filter((card) => String(card.account.id) === accountId);
 
   const [openForm, setOpenForm] = useState(false);
   const [selectedCard, setSelectedCard] = useState<CreditCard | undefined>(undefined);
@@ -32,6 +38,7 @@ export function CreditCardSection() {
   const [openInvoiceDetail, setOpenInvoiceDetail] = useState(false);
 
   function handleOpenCreate() {
+    if (!accountActive) return;
     setSelectedCard(undefined);
     setOpenForm(true);
   }
@@ -92,9 +99,13 @@ export function CreditCardSection() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             Cartões de crédito
           </h2>
-          <p className="text-muted-foreground">Acompanhe as faturas dos seus cartões</p>
+          <p className="text-muted-foreground">
+            {accountActive
+              ? "Acompanhe as faturas dos cartões desta conta"
+              : "Conta inativa: não é possível cadastrar cartões"}
+          </p>
         </div>
-        <Button variant="outline" onClick={handleOpenCreate}>
+        <Button variant="outline" onClick={handleOpenCreate} disabled={!accountActive}>
           <Plus className="mr-2 h-4 w-4" />
           Adicionar cartão
         </Button>
@@ -113,7 +124,7 @@ export function CreditCardSection() {
         open={openForm}
         onOpenChange={setOpenForm}
         card={selectedCard}
-        accountsOptions={accountsOptions}
+        accountId={accountId}
         onSave={handleSave}
         onEdit={handleEdit}
       />

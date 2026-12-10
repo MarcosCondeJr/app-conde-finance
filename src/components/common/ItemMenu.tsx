@@ -11,7 +11,7 @@ import {
 type ItemMenuProps = {
   onEdit?: () => void;
   onDelete?: () => void;
-  toggle?: { active: boolean };
+  toggle?: { active: boolean; onToggle?: () => void };
 };
 
 export function ItemMenu({ onEdit, onDelete, toggle }: ItemMenuProps) {
@@ -29,7 +29,7 @@ export function ItemMenu({ onEdit, onDelete, toggle }: ItemMenuProps) {
           Editar
         </DropdownMenuItem>
         {toggle && (
-          <DropdownMenuItem>
+          <DropdownMenuItem onClick={toggle.onToggle}>
             <PowerIcon />
             {toggle.active ? "Desativar" : "Ativar"}
           </DropdownMenuItem>

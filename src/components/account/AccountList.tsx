@@ -2,7 +2,9 @@ import type { Account } from "@/types/account/Account";
 import type { TableProps } from "@/types/common/TableProps";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/utils/masks";
+import { PATHS } from "@/routes/paths";
 import { Building2, Wallet } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ActiveBadge } from "../common/ActiveBadge";
 import { EmptyState } from "../common/EmptyState";
 import { ItemMenu } from "../common/ItemMenu";
@@ -47,7 +49,10 @@ export function AccountList({
             className="flex flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+              <Link
+                to={`${PATHS.accounts}/${account.id}`}
+                className="flex min-w-0 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Building2 className="h-4 w-4" />
                 </div>
@@ -57,7 +62,7 @@ export function AccountList({
                     {account.description || `Código ${account.bank.code}`}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               <ItemMenu
                 onEdit={() => onEdit?.(account)}
@@ -66,7 +71,10 @@ export function AccountList({
               />
             </div>
 
-            <div className="flex items-end justify-between gap-3">
+            <Link
+              to={`${PATHS.accounts}/${account.id}`}
+              className="flex items-end justify-between gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div>
                 <p className="text-xs text-muted-foreground">Saldo</p>
                 <p
@@ -77,9 +85,14 @@ export function AccountList({
                 >
                   {formatCurrency(balance)}
                 </p>
+                {account.savingsBalance !== undefined && (
+                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    Caixinha · {formatCurrency(Number(account.savingsBalance))}
+                  </p>
+                )}
               </div>
               <ActiveBadge active={account.active} />
-            </div>
+            </Link>
           </article>
         );
       })}
