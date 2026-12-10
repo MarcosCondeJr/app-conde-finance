@@ -52,6 +52,8 @@ export function useTransaction() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-transactions"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoices"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoice"] });
     },
     onError: (error) => {
       console.error("Erro ao cadastrar transação:", error);
@@ -70,6 +72,8 @@ export function useTransaction() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-transactions"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoices"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoice"] });
     },
     onError: (error) => {
       console.error("Erro ao editar transação:", error);
@@ -82,6 +86,8 @@ export function useTransaction() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-transactions"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoices"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoice"] });
     },
     onError: (error) => {
       console.error("Erro ao remover transação:", error);

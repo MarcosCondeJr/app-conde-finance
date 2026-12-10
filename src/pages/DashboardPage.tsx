@@ -11,7 +11,7 @@ import { RevenueExpenseChart } from "@/components/dashboard/RevenueExpenseChart"
 import { useAccount } from "@/hooks/useAccount";
 import { useCategory } from "@/hooks/useCategory";
 import { useTransaction } from "@/hooks/useTransaction";
-import { TransactionType } from "@/types/transaction/TransactionType";
+import { isRevenue } from "@/utils/transaction";
 
 function parseCurrencyNumber(value?: string) {
   const normalizedValue = String(value ?? "0")
@@ -66,7 +66,7 @@ export default function DashboardPage() {
         id: transaction.id,
         amount: parseCurrencyNumber(transaction.amount),
         type:
-          transaction.transactionType === TransactionType.REVENUE
+          isRevenue(transaction)
             ? "receita"
             : "despesa" as "receita" | "despesa",
         date: transaction.transactionDate,
