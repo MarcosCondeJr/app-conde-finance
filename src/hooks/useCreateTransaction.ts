@@ -10,6 +10,8 @@ export function useCreateTransaction() {
       TransactionService.saveTransaction(payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-transactions"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoices"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-invoice"] });
     },
   });
 

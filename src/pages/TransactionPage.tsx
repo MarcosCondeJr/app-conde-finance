@@ -5,6 +5,7 @@ import { TransactionList } from "@/components/transaction/TransactionList";
 import { Button } from "@/components/ui/button";
 import { useAccountOptions } from "@/hooks/useAccountOptions";
 import { useCategoryOptions } from "@/hooks/useCategoryOptions";
+import { useCreditCard } from "@/hooks/useCreditCard";
 import { useTransaction } from "@/hooks/useTransaction";
 import type { ApiError } from "@/types/api/ApiError";
 import type { Transaction } from "@/types/transaction/Transaction";
@@ -38,12 +39,17 @@ export default function TransactionPage() {
 
   const { accountsOptions } = useAccountOptions();
   const { categoriesOptions } = useCategoryOptions();
+  const { cards } = useCreditCard();
+
+  function creditCardName(creditCardId: string) {
+    return cards.find((card) => String(card.id) === String(creditCardId))?.description;
+  }
 
   async function handleSubmit(payload: TransactionRequest) {
     await createTransaction(payload);
   }
 
-  async function handleEdit(id: string, payload: TransactionRequest) {
+  async function handleEdit(id: string, payload: Partial<TransactionRequest>) {
     await updateTransaction({ id, payload });
   }
 
@@ -101,6 +107,7 @@ export default function TransactionPage() {
         onEdit={handleEdit}
         accountsOptions={accountsOptions}
         categoriesOptions={categoriesOptions}
+        creditCardsOptions={cards.filter((card) => card.active)}
       />
 
       <TransactionList
@@ -109,6 +116,7 @@ export default function TransactionPage() {
         isLoading={isLoading}
         onEdit={handleOpenEdit}
         onDelete={handleDelete}
+        creditCardName={creditCardName}
       />
 
       {transactions && (
