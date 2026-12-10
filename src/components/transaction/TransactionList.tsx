@@ -1,6 +1,6 @@
 import type { TableProps } from "@/types/common/TableProps";
 import type { Transaction } from "@/types/transaction/Transaction";
-import { TransactionType } from "@/types/transaction/TransactionType";
+import { isRevenue } from "@/utils/transaction";
 import { formatCurrency } from "@/utils/masks";
 import { cn } from "@/lib/utils";
 import { format, isToday, isYesterday } from "date-fns";
@@ -37,10 +37,26 @@ function dayLabel(key: string) {
 function dailyNet(transactions: Transaction[]) {
   return transactions.reduce((total, transaction) => {
     const amount = parseAmount(transaction.amount);
-    return transaction.transactionType === TransactionType.REVENUE
+    return isRevenue(transaction)
       ? total + amount
       : total - amount;
   }, 0);
+}
+
+type CreditCardNameLookup = (creditCardId: string) => string | undefined;
+
+function originLabel(transaction: Transaction, creditCardName?: CreditCardNameLookup) {
+  if (transaction.account) {
+    return transaction.account.bank.name;
+  }
+
+  const cardName =
+    (transaction.creditCardId && creditCardName?.(transaction.creditCardId)) || "Cartão";
+  const isInstallment = (transaction.installmentCount ?? 0) > 1;
+
+  return isInstallment
+    ? `${cardName} · ${transaction.installmentNumber}/${transaction.installmentCount}`
+    : cardName;
 }
 
 export function TransactionList({
@@ -49,7 +65,8 @@ export function TransactionList({
   onEdit,
   onDelete,
   onCreate,
-}: TableProps<Transaction>) {
+  creditCardName,
+}: TableProps<Transaction> & { creditCardName?: CreditCardNameLookup }) {
   if (isLoading) {
     return <TransactionListSkeleton />;
   }
@@ -84,9 +101,8 @@ export function TransactionList({
 
             <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm">
               {transactions.map((transaction) => {
-                const isRevenue =
-                  transaction.transactionType === TransactionType.REVENUE;
-                const Icon = isRevenue ? ArrowUpRight : ArrowDownLeft;
+                const revenue = isRevenue(transaction);
+                const Icon = revenue ? ArrowUpRight : ArrowDownLeft;
 
                 return (
                   <li
@@ -96,7 +112,7 @@ export function TransactionList({
                     <div
                       className={cn(
                         "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                        isRevenue
+                        revenue
                           ? "bg-chart-2/15 text-chart-2"
                           : "bg-destructive/10 text-destructive",
                       )}
@@ -109,7 +125,7 @@ export function TransactionList({
                         {transaction.description || transaction.category.name}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {transaction.category.name} · {transaction.account.bank.name} ·{" "}
+                        {transaction.category.name} · {originLabel(transaction, creditCardName)} ·{" "}
                         {transaction.paymentMethod}
                       </p>
                     </div>
@@ -117,10 +133,10 @@ export function TransactionList({
                     <span
                       className={cn(
                         "shrink-0 font-semibold tabular-nums",
-                        isRevenue ? "text-chart-2" : "text-destructive",
+                        revenue ? "text-chart-2" : "text-destructive",
                       )}
                     >
-                      {isRevenue ? "+" : "−"} {formatCurrency(parseAmount(transaction.amount))}
+                      {revenue ? "+" : "−"} {formatCurrency(parseAmount(transaction.amount))}
                     </span>
 
                     <ItemMenu
