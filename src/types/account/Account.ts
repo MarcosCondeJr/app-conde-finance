@@ -6,5 +6,6 @@ export interface Account {
   bank: Bank;
   initialBalance: string;
   balance: string;
+  savingsBalance?: string | number;
   active: boolean;
 }
