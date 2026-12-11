@@ -4,11 +4,13 @@ import { CategoryList } from "@/components/category/CategoryList";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
+import { useBudget } from "@/hooks/useBudget";
 import { useCategory } from "@/hooks/useCategory";
 import type { ApiError } from "@/types/api/ApiError";
 import type { Category } from "@/types/category/Category";
 import type { CategoryRequest } from "@/types/category/CategoryRequest";
 import { applyErrors } from "@/utils/applyErrors";
+import { currentMonth } from "@/utils/month";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -38,12 +40,22 @@ export default function CategoryPage() {
     removeCategory,
   } = useCategory();
 
+  const { budgets, saveBudget } = useBudget(currentMonth());
+
+  function limitOf(categoryId: string) {
+    return budgets.find((budget) => String(budget.categoryId) === String(categoryId))?.amount ?? null;
+  }
+
   async function handleSubmit(payload: CategoryRequest) {
-    await createCategory(payload);
+    return createCategory(payload);
   }
 
   async function handleEdit(id: string, payload: CategoryRequest) {
     await updateCategory({ id, payload });
+  }
+
+  async function handleSaveLimit(categoryId: string, amount: string | null) {
+    await saveBudget({ categoryId, startMonth: currentMonth(), amount });
   }
 
   function handleOpenCreate() {
@@ -96,8 +108,10 @@ export default function CategoryPage() {
         open={openForm}
         onOpenChange={setOpenForm}
         category={selectedCategory}
+        currentLimit={selectedCategory ? limitOf(selectedCategory.id) : null}
         onSave={handleSubmit}
         onEdit={handleEdit}
+        onSaveLimit={handleSaveLimit}
       />
 
       <CategoryFiltersForm filters={filters} onClear={clearFilters} />
