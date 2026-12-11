@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   LayoutDashboard,
   Laptop,
   Moon,
@@ -36,6 +37,7 @@ const navItems = [
   { path: PATHS.categories, label: "Categorias", icon: Tags },
   { path: PATHS.transactions, label: "Transações", icon: Receipt },
   { path: PATHS.recurring, label: "Recorrentes", icon: Repeat },
+  { path: PATHS.balance, label: "Balanço", icon: CalendarDays },
 ];
 
 export function Layout() {
