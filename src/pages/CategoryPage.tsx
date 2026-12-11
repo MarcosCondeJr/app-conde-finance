@@ -1,4 +1,5 @@
 import { CategoryFiltersForm } from "@/components/category/CategoryFiltersForm";
+import { BudgetHistoryDialog } from "@/components/budget/BudgetHistoryDialog";
 import { CategoryForm } from "@/components/category/CategoryForm";
 import { CategoryList } from "@/components/category/CategoryList";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
@@ -26,6 +27,9 @@ export default function CategoryPage() {
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [limitsCategory, setLimitsCategory] = useState<Category | null>(null);
+  const [openLimits, setOpenLimits] = useState(false);
 
   const {
     categories,
@@ -122,6 +126,19 @@ export default function CategoryPage() {
         isLoading={isLoading}
         onEdit={handleOpenEdit}
         onDelete={handleDelete}
+        onViewLimits={(category) => {
+          setLimitsCategory(category);
+          setOpenLimits(true);
+        }}
+      />
+
+      <BudgetHistoryDialog
+        open={openLimits}
+        onOpenChange={(open) => {
+          setOpenLimits(open);
+          if (!open) setLimitsCategory(null);
+        }}
+        category={limitsCategory}
       />
 
       {categories && (

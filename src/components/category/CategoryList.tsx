@@ -3,6 +3,7 @@ import type { Category } from "@/types/category/Category";
 import { CategoryType } from "@/types/category/CategoryType";
 import type { TableProps } from "@/types/common/TableProps";
 import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
 import { CategoryTypeBadge } from "../common/CategoryTypeBadge";
 import { EmptyState } from "../common/EmptyState";
 import { ItemMenu } from "../common/ItemMenu";
@@ -14,7 +15,8 @@ export function CategoryList({
   onEdit,
   onDelete,
   onCreate,
-}: TableProps<Category>) {
+  onViewLimits,
+}: TableProps<Category> & { onViewLimits?: (category: Category) => void }) {
   if (isLoading) {
     return <CategoryListSkeleton />;
   }
@@ -59,6 +61,16 @@ export function CategoryList({
                 <CategoryTypeBadge type={category.categoryType} />
               </div>
             </div>
+
+            {isExpense && onViewLimits && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onViewLimits(category)}
+              >
+                Limites
+              </Button>
+            )}
 
             <ItemMenu
               onEdit={() => onEdit?.(category)}
