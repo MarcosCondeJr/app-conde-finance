@@ -55,6 +55,7 @@ export function useCategory() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-categories"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-categoryoptions"] });
     },
     onError: (error) => {
       console.error("Erro ao cadastrar categoria:", error);
@@ -73,6 +74,7 @@ export function useCategory() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-categories"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-categoryoptions"] });
     },
     onError: (error) => {
       console.error("Erro ao editar categoria:", error);
@@ -85,6 +87,7 @@ export function useCategory() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["get-categories"] });
+      await queryClient.invalidateQueries({ queryKey: ["get-categoryoptions"] });
     },
     onError: (error) => {
       console.error("Erro ao remover categoria:", error);
