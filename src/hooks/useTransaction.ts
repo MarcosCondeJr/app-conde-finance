@@ -19,8 +19,8 @@ const initialFilters: TransactionFilters = {
   transactionType: "",
   page: 0,
   size: 10,
-  sort: "id",
-  direction: "asc",
+  sort: "transactionDate",
+  direction: "desc",
 };
 
 export function useTransaction() {
@@ -39,7 +39,7 @@ export function useTransaction() {
   };
 
   const { data, isLoading } = useQuery<TransactionListResponse>({
-    queryKey: ["get-transactions"],
+    queryKey: ["get-transactions", filters],
     queryFn: async () => {
       return TransactionService.getTransactions(filters);
     },

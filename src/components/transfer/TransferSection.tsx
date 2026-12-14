@@ -85,6 +85,7 @@ export function TransferSection({ accountId, accountActive }: TransferSectionPro
       <TransferList
         data={transfers}
         isLoading={isLoading}
+        accountId={accountId}
         accounts={accountsOptions}
         savings={savings}
         onCreate={() => {

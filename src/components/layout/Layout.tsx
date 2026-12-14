@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   LayoutDashboard,
   Laptop,
   Moon,
@@ -36,6 +37,7 @@ const navItems = [
   { path: PATHS.categories, label: "Categorias", icon: Tags },
   { path: PATHS.transactions, label: "Transações", icon: Receipt },
   { path: PATHS.recurring, label: "Recorrentes", icon: Repeat },
+  { path: PATHS.balance, label: "Balanço", icon: CalendarDays },
 ];
 
 export function Layout() {
@@ -58,6 +60,7 @@ export function Layout() {
   const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
 
   const visibleItems = navItems;
+  const half = Math.floor(visibleItems.length / 2);
   const isPathActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(`${path}/`);
   const currentLabel =
@@ -173,7 +176,7 @@ export function Layout() {
       </main>
 
       <nav className="fixed bottom-5 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-[0_20px_50px_-16px_rgba(90,60,180,0.45)] backdrop-blur-xl">
-        {visibleItems.slice(0, 2).map(renderDockItem)}
+        {visibleItems.slice(0, half).map(renderDockItem)}
 
         <button
           type="button"
@@ -184,7 +187,7 @@ export function Layout() {
           <Plus className="h-5 w-5" />
         </button>
 
-        {visibleItems.slice(2).map(renderDockItem)}
+        {visibleItems.slice(half).map(renderDockItem)}
       </nav>
 
       <TransactionForm
