@@ -8,7 +8,25 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { currentMonth } from "@/utils/month";
 import { useSearchParams } from "react-router-dom";
+
+function monthRange(month: string) {
+  if (!month) return { startDate: "", endDate: "" };
+
+  const [year, monthNumber] = month.split("-").map(Number);
+  const last = new Date(year, monthNumber, 0).getDate();
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return {
+    startDate: `${month}-01`,
+    endDate: `${month}-${pad(last)}`,
+  };
+}
+
+type UseTransactionOptions = {
+  defaultToCurrentMonth?: boolean;
+};
 
 const initialFilters: TransactionFilters = {
   description: "",
@@ -23,7 +41,7 @@ const initialFilters: TransactionFilters = {
   direction: "desc",
 };
 
-export function useTransaction() {
+export function useTransaction({ defaultToCurrentMonth = false }: UseTransactionOptions = {}) {
   const queryClient = useQueryClient();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -32,10 +50,24 @@ export function useTransaction() {
   const page = Math.max(pageParam - 1, 0);
   const size = Number(searchParams.get("size") || 10);
 
-  const filters = {
+  const month = searchParams.get("month") || (defaultToCurrentMonth ? currentMonth() : "");
+  const description = searchParams.get("description") || "";
+  const categoryId = searchParams.get("categoryId") || "";
+  const transactionType = searchParams.get("transactionType") || "";
+  const paymentMethod = searchParams.get("paymentMethod") || "";
+
+  const { startDate, endDate } = monthRange(month);
+
+  const filters: TransactionFilters = {
     ...initialFilters,
     page,
     size,
+    startDate,
+    endDate,
+    description,
+    categoryId,
+    transactionType,
+    paymentMethod,
   };
 
   const { data, isLoading } = useQuery<TransactionListResponse>({
@@ -94,9 +126,28 @@ export function useTransaction() {
     },
   });
 
+  function setFilter(name: string, value: string) {
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+
+      if (value) {
+        next.set(name, value);
+      } else {
+        next.delete(name);
+      }
+
+      next.set("page", "1");
+      return next;
+    });
+  }
+
   function clearFilters() {
     setSearchParams((params) => {
       const next = new URLSearchParams(params);
+      next.delete("description");
+      next.delete("categoryId");
+      next.delete("transactionType");
+      next.delete("paymentMethod");
       next.set("page", "1");
       return next;
     });
@@ -109,6 +160,8 @@ export function useTransaction() {
     totalElements: data?.page.totalElements ?? 0,
     isLoading,
     filters,
+    month,
+    setFilter,
     clearFilters,
     createTransaction: createTransaction.mutateAsync,
     updateTransaction: updateTransaction.mutateAsync,

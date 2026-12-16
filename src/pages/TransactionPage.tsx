@@ -1,8 +1,10 @@
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { Pagination } from "@/components/common/Pagination";
+import { TransactionFiltersForm } from "@/components/transaction/TransactionFiltersForm";
 import { TransactionForm } from "@/components/transaction/TransactionForm";
 import { TransactionList } from "@/components/transaction/TransactionList";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAccountOptions } from "@/hooks/useAccountOptions";
 import { useCategoryOptions } from "@/hooks/useCategoryOptions";
 import { useCreditCard } from "@/hooks/useCreditCard";
@@ -32,10 +34,14 @@ export default function TransactionPage() {
     totalPages,
     totalElements,
     isLoading,
+    filters,
+    month,
+    setFilter,
+    clearFilters,
     createTransaction,
     updateTransaction,
     removeTransaction,
-  } = useTransaction();
+  } = useTransaction({ defaultToCurrentMonth: true });
 
   const { accountsOptions } = useAccountOptions();
   const { categoriesOptions } = useCategoryOptions();
@@ -91,13 +97,32 @@ export default function TransactionPage() {
           <h1 className="font-display text-3xl font-semibold tracking-tight">Transações</h1>
           <p className="text-muted-foreground">Gerencie suas transações</p>
         </div>
-        <div>
+        <div className="flex items-center gap-2">
+          <Input
+            type="month"
+            aria-label="Mês das transações"
+            className="w-44"
+            value={month}
+            onChange={(event) => {
+              if (event.target.value) setFilter("month", event.target.value);
+            }}
+          />
           <Button onClick={handleOpenCreate}>
             <Plus className="mr-2 h-4 w-4" />
             Adicionar Transação
           </Button>
         </div>
       </div>
+
+      <TransactionFiltersForm
+        description={filters.description}
+        categoryId={filters.categoryId}
+        transactionType={filters.transactionType}
+        paymentMethod={filters.paymentMethod}
+        categories={categoriesOptions}
+        onChange={setFilter}
+        onClear={clearFilters}
+      />
 
       <TransactionForm
         open={openForm}
