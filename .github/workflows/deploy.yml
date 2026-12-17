@@ -81,7 +81,7 @@ jobs:
             docker run -d \
               --name ${{ env.CONTAINER_NAME }} \
               --restart unless-stopped \
-              -p ${{ env.HOST_PORT }}:${{ env.CONTAINER_PORT }} \
+              -p 127.0.0.1:${{ env.HOST_PORT }}:${{ env.CONTAINER_PORT }} \
               ghcr.io/${{ env.IMAGE_NAME }}:latest
 
             docker image prune -af
