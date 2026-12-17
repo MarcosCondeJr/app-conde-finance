@@ -1,17 +1,24 @@
 import {
-  Building2,
+  CalendarDays,
   LayoutDashboard,
   Laptop,
   Moon,
+  Plus,
   Receipt,
+  Repeat,
   Sun,
   Tags,
   Wallet,
 } from "lucide-react";
+import { TransactionForm } from "../transaction/TransactionForm";
+import { useAccountOptions } from "@/hooks/useAccountOptions";
+import { useCategoryOptions } from "@/hooks/useCategoryOptions";
+import { useCreateTransaction } from "@/hooks/useCreateTransaction";
 import { PATHS } from "../../routes/paths";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { NavUser } from "../NavUser";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,10 +33,11 @@ import {
 
 const navItems = [
   { path: PATHS.home, label: "Dashboard", icon: LayoutDashboard },
-  { path: PATHS.banks, label: "Bancos", icon: Building2 },
   { path: PATHS.accounts, label: "Contas", icon: Wallet },
   { path: PATHS.categories, label: "Categorias", icon: Tags },
   { path: PATHS.transactions, label: "Transações", icon: Receipt },
+  { path: PATHS.recurring, label: "Recorrentes", icon: Repeat },
+  { path: PATHS.balance, label: "Balanço", icon: CalendarDays },
 ];
 
 export function Layout() {
@@ -51,67 +59,73 @@ export function Layout() {
   const selectedTheme = mounted ? (theme ?? "system") : "system";
   const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
 
+  const visibleItems = navItems;
+  const half = Math.floor(visibleItems.length / 2);
+  const isPathActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
+  const currentLabel =
+    navItems.find((item) => isPathActive(item.path))?.label ?? "Dashboard";
+
+  const [quickOpen, setQuickOpen] = useState(false);
+  const createTransaction = useCreateTransaction();
+  const { accountsOptions } = useAccountOptions();
+  const { categoriesOptions } = useCategoryOptions();
+
+  function renderDockItem(item: (typeof navItems)[number]) {
+    const Icon = item.icon;
+    const isActive = isPathActive(item.path);
+
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        className={cn(
+          "relative flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm",
+          isActive
+            ? "font-medium text-primary-foreground"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="dock-pill"
+            className="absolute inset-0 rounded-2xl bg-primary shadow-md shadow-primary/30"
+            transition={{ type: "spring", stiffness: 380, damping: 34 }}
+          />
+        )}
+        <Icon className="relative z-10 h-5 w-5 sm:h-4 sm:w-4" />
+        <span className="relative z-10 truncate">{item.label}</span>
+      </Link>
+    );
+  }
+
   return (
-    <div className="min-h-screen max-w-screen">
-      <aside className="fixed left-0 top-0 h-screen w-64 border-r flex flex-col">
-        <div className="flex h-16 items-center justify-center border-b px-6 shrink-0">
-          {activeTheme === "dark" ? (
-            <img
-              src="/LOGO-CONDE-FINANCE-VIOLETA.png"
-              alt="Logo"
-              className="ml-2"
-              width={80}
-            />
-          ) : (
-            <img
-              src="ICON-CONDE-FINANCE.png"
-              alt="Logo"
-              className="ml-2"
-              width={100}
-            />
-          )}
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 px-5 md:px-10">
+        <div className="flex min-w-0 items-center gap-4">
+          <img
+            src={
+              activeTheme === "dark"
+                ? "/LOGO-CONDE-FINANCE-VIOLETA.png"
+                : "ICON-CONDE-FINANCE.png"
+            }
+            alt="Conde Finance"
+            className="h-9 w-auto shrink-0"
+          />
+          <span className="truncate font-display text-lg font-semibold tracking-tight">
+            {currentLabel}
+          </span>
         </div>
 
-        <nav className="flex-1 space-y-1 flex flex-col gap-1 p-4 overflow-y-auto">
-          {navItems
-            .filter((item) => !(user?.role == "USER" && item.path == PATHS.banks))
-            .map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-
-              return (
-                <Link key={item.path} to={item.path}>
-                  
-                  <div
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 transition-colors",
-                      isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="h-5 w-5" />
-                    <span>{item.label}</span>
-                  </div>
-                </Link>
-              );
-          })}
-        </nav>
-
-        <div className="mt-auto border-t p-2">
-          <NavUser user={user} logout={onLogout} />
-        </div>
-      </aside>
-
-      <div className="ml-64 fix">
-        <header className="flex h-16 items-center justify-between border-b px-8">
-          <div className="text-lg font-semibold text-muted-foreground">
-            {navItems.find((item) => item.path === location.pathname)?.label ||
-              "Dashboard"}
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Alterar tema">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Alterar tema"
+                className="rounded-full"
+              >
                 {selectedTheme === "system" ? (
                   <Laptop className="text-primary" />
                 ) : activeTheme === "dark" ? (
@@ -123,12 +137,12 @@ export function Layout() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuRadioGroup
-                // value={theme ?? "system"}
+                value={selectedTheme}
                 onValueChange={(value) =>
                   setTheme(value as "light" | "dark" | "system")
                 }
               >
-                <DropdownMenuRadioItem value="light" className="text-end">
+                <DropdownMenuRadioItem value="light">
                   <Sun className="text-primary" />
                   Claro
                 </DropdownMenuRadioItem>
@@ -143,12 +157,49 @@ export function Layout() {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-        </header>
 
-        <main className="p-6">
+          <div className="w-44 sm:w-60">
+            <NavUser user={user} logout={onLogout} />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl px-5 pb-36 pt-4 md:px-10">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
           <Outlet />
-        </main>
-      </div>
+        </motion.div>
+      </main>
+
+      <nav className="fixed bottom-5 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-[0_20px_50px_-16px_rgba(90,60,180,0.45)] backdrop-blur-xl">
+        {visibleItems.slice(0, half).map(renderDockItem)}
+
+        <button
+          type="button"
+          onClick={() => setQuickOpen(true)}
+          aria-label="Nova transação"
+          className="mx-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/35 transition-transform duration-200 hover:scale-105 active:scale-95"
+        >
+          <Plus className="h-5 w-5" />
+        </button>
+
+        {visibleItems.slice(half).map(renderDockItem)}
+      </nav>
+
+      <TransactionForm
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        onSave={async (payload) => {
+          await createTransaction(payload);
+        }}
+        onEdit={async () => undefined}
+        accountsOptions={accountsOptions}
+        categoriesOptions={categoriesOptions}
+      />
     </div>
   );
 }

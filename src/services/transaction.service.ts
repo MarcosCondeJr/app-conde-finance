@@ -18,6 +18,7 @@ export const TransactionService = {
     params.append("page", String(filters.page));
     params.append("size", String(filters.size));
     params.append("sort", `${filters.sort},${filters.direction}`);
+    if (filters.sort !== "id") params.append("sort", "id,desc");
 
     return api.get(`/api/transaction?${params.toString()}`).then((res) => res.data);
   },

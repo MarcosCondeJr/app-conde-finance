@@ -1,12 +1,18 @@
 import { categorySchema } from "@/schemas/category/category.schema";
+import { budgetSchema } from "@/schemas/budget/budget.schema";
 import type { ApiError } from "@/types/api/ApiError";
 import type { CategoryFormProps } from "@/types/category/CategoryFormProps";
-import type { CategoryRequest } from "@/types/category/CategoryRequest";
 import { CategoryType } from "@/types/category/CategoryType";
 import { applyErrors } from "@/utils/applyErrors";
+import {
+  maskCurrencyBRL,
+  normalizeDecimalCurrency,
+  unmaskCurrencyToDecimal,
+} from "@/utils/masks";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import {
@@ -29,19 +35,34 @@ import {
 } from "../ui/select";
 import { Spinner } from "../ui/spinner";
 
+const categoryFormSchema = categorySchema.extend({
+  limit: z.string().optional(),
+});
+
+type CategoryFormValues = z.infer<typeof categoryFormSchema>;
+
+const emptyValues: CategoryFormValues = {
+  name: "",
+  categoryType: CategoryType.REVENUE,
+  limit: "",
+};
+
 export function CategoryForm({
   open,
   onOpenChange,
   category,
+  currentLimit,
   onSave,
   onEdit,
+  onSaveLimit,
 }: CategoryFormProps) {
-  const defaultValues = useMemo<CategoryRequest>(
+  const defaultValues = useMemo<CategoryFormValues>(
     () => ({
       name: category?.name ?? "",
       categoryType: category?.categoryType ?? CategoryType.REVENUE,
+      limit: maskCurrencyBRL(normalizeDecimalCurrency(currentLimit)),
     }),
-    [category],
+    [category, currentLimit],
   );
 
   const {
@@ -50,29 +71,53 @@ export function CategoryForm({
     setError,
     control,
     formState: { isSubmitting },
-  } = useForm<CategoryRequest>({
-    resolver: zodResolver(categorySchema),
+  } = useForm<CategoryFormValues>({
+    resolver: zodResolver(categoryFormSchema),
     defaultValues,
     mode: "onSubmit",
   });
+
+  const categoryType = useWatch({ control, name: "categoryType" });
+  const isExpense = categoryType === CategoryType.EXPENSE;
 
   useEffect(() => {
     reset(defaultValues);
   }, [defaultValues, reset]);
 
-  const onSubmit = async (data: CategoryRequest) => {
+  const onSubmit = async (data: CategoryFormValues) => {
+    const { limit = "", ...categoryData } = data;
+    const decimalLimit = unmaskCurrencyToDecimal(limit);
+    const limitCheck = budgetSchema.safeParse({ amount: decimalLimit });
+
+    if (!limitCheck.success) {
+      setError("limit", { message: limitCheck.error.issues[0].message });
+      return;
+    }
+
     try {
+      const categoryId = category
+        ? category.id
+        : (await onSave(categoryData)).id;
+
       if (category) {
-        await onEdit(category.id, data);
-        toast.success("Categoria atualizada com sucesso!");
-        onOpenChange(false);
-        return;
+        await onEdit(category.id, categoryData);
       }
 
-      await onSave(data);
-      toast.success("Categoria cadastrada com sucesso!");
+      const previousLimit = normalizeDecimalCurrency(currentLimit);
+
+      if (
+        categoryData.categoryType === CategoryType.EXPENSE &&
+        (decimalLimit || null) !== (previousLimit || null)
+      ) {
+        await onSaveLimit(categoryId, decimalLimit || null);
+      }
+
+      toast.success(
+        category ? "Categoria atualizada com sucesso!" : "Categoria cadastrada com sucesso!",
+      );
       onOpenChange(false);
-      reset({ name: "", categoryType: CategoryType.REVENUE });
+
+      if (!category) reset(emptyValues);
     } catch (err) {
       applyErrors(err as ApiError, setError);
     }
@@ -82,7 +127,7 @@ export function CategoryForm({
     onOpenChange(nextOpen);
 
     if (!nextOpen && !category) {
-      reset({ name: "", categoryType: CategoryType.REVENUE });
+      reset(emptyValues);
     }
   };
 
@@ -146,6 +191,38 @@ export function CategoryForm({
                 </Field>
               )}
             />
+
+            {isExpense && (
+              <Controller
+                name="limit"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="limit">Limite mensal (opcional)</FieldLabel>
+                    <Input
+                      id="limit"
+                      type="text"
+                      inputMode="decimal"
+                      maxLength={24}
+                      autoComplete="off"
+                      placeholder="Ex: 500,00"
+                      value={field.value ?? ""}
+                      onChange={(e) =>
+                        field.onChange(maskCurrencyBRL(e.target.value))
+                      }
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Vale a partir do mês atual. Meses anteriores não mudam.
+                    </p>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            )}
           </FieldGroup>
 
           <DialogFooter>

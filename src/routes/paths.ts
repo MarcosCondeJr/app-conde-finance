@@ -5,6 +5,9 @@ export const PATHS = {
     home: "/home",
     banks: "/banks",
     accounts: "/accounts",
+    accountDetail: "/accounts/:accountId",
     categories: "/categories",
     transactions: "/transactions",
+    recurring: "/recurring",
+    balance: "/balance",
 } as const;
