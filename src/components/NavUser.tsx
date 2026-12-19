@@ -40,7 +40,7 @@ export function NavUser({ user, logout }: {
             <button
                 type="button"
                 className="
-                    flex w-full items-center gap-2 rounded-lg px-4 py-2 text-left text-sm
+                    flex items-center gap-2 rounded-lg px-1.5 py-2 text-left text-sm sm:w-full sm:px-4
                     outline-none transition-colors
                     data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground
                     hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
@@ -57,13 +57,13 @@ export function NavUser({ user, logout }: {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="hidden min-w-0 flex-1 text-left text-sm leading-tight sm:grid">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="text-muted-foreground truncate text-xs">
                   {user.email}
                 </span>
               </div>
-              <EllipsisVertical size={20} />
+              <EllipsisVertical size={20} className="hidden sm:block" />
             </button>
           </DropdownMenuTrigger>
 
