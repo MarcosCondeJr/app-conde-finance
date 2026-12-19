@@ -45,12 +45,7 @@ export function Layout() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
   const [chromeHidden, setChromeHidden] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -73,8 +68,8 @@ export function Layout() {
     navigate(PATHS.login, { replace: true });
   }
 
-  const selectedTheme = mounted ? (theme ?? "system") : "system";
-  const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
+  const selectedTheme = theme ?? "system";
+  const activeTheme = resolvedTheme ?? "light";
 
   const visibleItems = navItems;
   const half = Math.floor(visibleItems.length / 2);

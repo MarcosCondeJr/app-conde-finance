@@ -28,11 +28,11 @@ export function NavUser({ user, logout }: {
   logout: () => void
 }) {
 
+  const [openModalProfile, setOpenModalProfile] = useState(false);
+
   if(!user){
     return;
   }
-
-  const [openModalProfile, setOpenModalProfile] = useState(false);
 
   return (
         <DropdownMenu>
