@@ -34,7 +34,7 @@ export function CategoryList({
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {data.map((category) => {
         const isExpense = category.categoryType === CategoryType.EXPENSE;
         const Icon = isExpense ? ArrowDownCircle : ArrowUpCircle;
@@ -42,7 +42,7 @@ export function CategoryList({
         return (
           <article
             key={category.id}
-            className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-shadow duration-300 hover:shadow-md"
+            className="flex min-w-0 items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-shadow duration-300 hover:shadow-md"
           >
             <div
               className={cn(

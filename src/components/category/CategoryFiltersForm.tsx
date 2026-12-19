@@ -30,7 +30,7 @@ export function CategoryFiltersForm({ filters, onClear }: CategoryFiltersProps) 
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <Input
         placeholder="Filtrar por nome"
         value={filters.name}
