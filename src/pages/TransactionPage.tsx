@@ -92,7 +92,7 @@ export default function TransactionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">Transações</h1>
           <p className="text-muted-foreground">Gerencie suas transações</p>
@@ -101,13 +101,13 @@ export default function TransactionPage() {
           <Input
             type="month"
             aria-label="Mês das transações"
-            className="w-44"
+            className="min-w-0 flex-1 sm:w-44 sm:flex-none"
             value={month}
             onChange={(event) => {
               if (event.target.value) setFilter("month", event.target.value);
             }}
           />
-          <Button onClick={handleOpenCreate}>
+          <Button onClick={handleOpenCreate} className="shrink-0">
             <Plus className="mr-2 h-4 w-4" />
             Adicionar Transação
           </Button>
