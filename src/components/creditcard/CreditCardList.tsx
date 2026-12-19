@@ -25,7 +25,7 @@ export function CreditCardList({
 }: CreditCardListProps) {
   if (isLoading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
           <div key={index} className="h-36 animate-pulse rounded-2xl bg-muted" />
         ))}
@@ -46,12 +46,12 @@ export function CreditCardList({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {data.map((card) => (
         <article
           key={card.id}
           className={cn(
-            "flex flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md",
+            "flex min-w-0 flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md",
             !card.active && "opacity-70",
           )}
         >

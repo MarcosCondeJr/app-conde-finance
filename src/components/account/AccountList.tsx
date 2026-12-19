@@ -39,14 +39,14 @@ export function AccountList({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {data.map((account) => {
         const balance = parseAmount(account.balance);
 
         return (
           <article
             key={account.id}
-            className="flex flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
+            className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <Link
