@@ -90,7 +90,7 @@ export function ExpenseCategoriesChart({
   }
 
   return (
-    <ChartContainer config={chartConfig} className="h-[280px] w-full">
+    <ChartContainer config={chartConfig} className="h-[280px] w-full min-w-0">
       <PieChart>
         <ChartTooltip
           content={

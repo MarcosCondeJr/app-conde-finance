@@ -94,7 +94,7 @@ export default function DashboardPage() {
       </FadeIn>
 
       <FadeIn delay={0.16}>
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <ChartContainar
             title="Receitas x despesas"
             description="Evolução mensal das movimentações cadastradas."
