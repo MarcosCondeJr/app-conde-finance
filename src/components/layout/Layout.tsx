@@ -45,10 +45,22 @@ export function Layout() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const [chromeHidden, setChromeHidden] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    let lastY = window.scrollY;
+
+    function onScroll() {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (Math.abs(delta) < 8) return;
+
+      setChromeHidden(y > 80 && delta > 0);
+      lastY = y;
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   function onLogout() {
@@ -56,8 +68,8 @@ export function Layout() {
     navigate(PATHS.login, { replace: true });
   }
 
-  const selectedTheme = mounted ? (theme ?? "system") : "system";
-  const activeTheme = mounted ? (resolvedTheme ?? "light") : "light";
+  const selectedTheme = theme ?? "system";
+  const activeTheme = resolvedTheme ?? "light";
 
   const visibleItems = navItems;
   const half = Math.floor(visibleItems.length / 2);
@@ -79,8 +91,9 @@ export function Layout() {
       <Link
         key={item.path}
         to={item.path}
+        aria-label={item.label}
         className={cn(
-          "relative flex flex-col items-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm",
+          "relative flex flex-col items-center gap-1 rounded-2xl px-2.5 py-2 text-[11px] transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm",
           isActive
             ? "font-medium text-primary-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -94,14 +107,19 @@ export function Layout() {
           />
         )}
         <Icon className="relative z-10 h-5 w-5 sm:h-4 sm:w-4" />
-        <span className="relative z-10 truncate">{item.label}</span>
+        <span className="relative z-10 hidden truncate sm:inline">{item.label}</span>
       </Link>
     );
   }
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 px-5 md:px-10">
+      <header
+        className={cn(
+          "sticky top-0 z-20 flex h-20 items-center justify-between gap-4 px-5 transition-transform duration-300 ease-out md:px-10",
+          chromeHidden ? "-translate-y-full sm:translate-y-0" : "translate-y-0",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-4">
           <img
             src={
@@ -158,7 +176,7 @@ export function Layout() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div className="w-44 sm:w-60">
+          <div className="sm:w-60">
             <NavUser user={user} logout={onLogout} />
           </div>
         </div>
@@ -175,7 +193,12 @@ export function Layout() {
         </motion.div>
       </main>
 
-      <nav className="fixed bottom-5 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-[0_20px_50px_-16px_rgba(90,60,180,0.45)] backdrop-blur-xl">
+      <nav
+        className={cn(
+          "fixed bottom-5 left-1/2 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-[0_20px_50px_-16px_rgba(90,60,180,0.45)] backdrop-blur-xl transition-transform duration-300 ease-out",
+          chromeHidden ? "translate-y-40 sm:translate-y-0" : "translate-y-0",
+        )}
+      >
         {visibleItems.slice(0, half).map(renderDockItem)}
 
         <button

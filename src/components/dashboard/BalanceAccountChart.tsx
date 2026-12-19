@@ -50,7 +50,7 @@ export function BalanceAccountChart({ accounts }: BalanceAccountChartProps) {
   }
 
   return (
-    <ChartContainer config={chartConfig} className="h-[260px] w-full">
+    <ChartContainer config={chartConfig} className="h-[260px] w-full min-w-0">
       <BarChart
         data={data}
         layout="vertical"

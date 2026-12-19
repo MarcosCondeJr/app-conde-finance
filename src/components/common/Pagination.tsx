@@ -64,7 +64,7 @@ export function Pagination({
         Total de registros: {totalElements}
       </span>
 
-      <div className="flex items-center gap-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:gap-8">
         <div className="flex items-center gap-2">
           <span>Linhas por página</span>
 
@@ -80,11 +80,11 @@ export function Pagination({
           </Select>
         </div>
 
-        <span className="text sm text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           Página {page} de {totalPages}
         </span>
 
-        <div className="space-x-1.5">
+        <div className="flex w-full justify-center space-x-1.5 md:w-auto">
           <Button size="icon" onClick={firstPage} disabled={page - 1 <= 0}>
             <ChevronsLeft className="size-4" />
             <span className="sr-only">Primeira página</span>
