@@ -10,4 +10,5 @@ export const PATHS = {
     transactions: "/transactions",
     recurring: "/recurring",
     balance: "/balance",
+    users: "/users",
 } as const;
