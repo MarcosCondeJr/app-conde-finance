@@ -8,7 +8,9 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useState } from "react";
+import { MailCheck } from "lucide-react";
 import { PATHS } from "@/routes/paths";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,13 +22,12 @@ import {
 import { applyErrors } from "@/utils/applyErrors";
 import type { ApiError } from "@/types/api/ApiError";
 import { AuthService } from "@/services/auth.service";
-import { toast } from "sonner";
 
 export function RegisterForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const navigate = useNavigate();
+  const [sent, setSent] = useState(false);
 
   const {
     register,
@@ -44,14 +45,33 @@ export function RegisterForm({
 
   async function onResgister(data: RegisterFormData) {
     try {
-      const { confirmPassword, ...payload } = data;
-      await AuthService.register(payload);
-      
-      toast.success("Conta cadastrada")
-      navigate(PATHS.login, { replace: true });
+      const { name, email, login, password } = data;
+      await AuthService.register({ name, email, login, password });
+      setSent(true);
     } catch (err) {
       applyErrors(err as ApiError, setError);
     }
+  }
+
+  if (sent) {
+    return (
+      <div className={cn("flex flex-col gap-6", className)} {...props}>
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+            <MailCheck className="text-primary size-12" />
+            <h1 className="font-display text-2xl font-semibold tracking-tight">
+              Cadastro enviado
+            </h1>
+            <p className="text-muted-foreground text-sm text-balance">
+              Seu cadastro está aguardando aprovação. Você poderá entrar assim que seu acesso for liberado.
+            </p>
+            <Button asChild className="w-full sm:w-auto">
+              <Link to={PATHS.login} replace>Ir para o login</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
