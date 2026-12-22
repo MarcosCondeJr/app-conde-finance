@@ -1,4 +1,6 @@
 import { useMemo } from "react"
+import { format } from "date-fns"
+import { ptBR } from "date-fns/locale"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import type { ChartConfig } from "@/components/ui/chart"
 import {
@@ -8,16 +10,10 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-
-type Transaction = {
-  id: string
-  amount: number
-  type: "receita" | "despesa"
-  date: string // ISO string
-}
+import type { DashboardMonthlySeriesItem } from "@/types/dashboard/Dashboard"
 
 interface RevenueExpenseChartProps {
-  transactions: Transaction[]
+  series: DashboardMonthlySeriesItem[]
 }
 
 const chartConfig = {
@@ -31,33 +27,25 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-function aggregateByMonth(transactions: Transaction[]) {
-  const map: Record<string, { mes: string; receita: number; despesa: number }> = {}
-
-  transactions.forEach((t) => {
-    const date = new Date(t.date)
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
-    const label = date.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })
-
-    if (!map[key]) map[key] = { mes: label, receita: 0, despesa: 0 }
-
-    if (t.type === "receita") map[key].receita += t.amount
-    else map[key].despesa += t.amount
-  })
-
-  return Object.entries(map)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => ({
-      ...v,
-      receita: Math.round(v.receita * 100) / 100,
-      despesa: Math.round(v.despesa * 100) / 100,
-    }))
+function monthAxisLabel(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number)
+  return format(new Date(year, monthNumber - 1, 1), "MMM yy", { locale: ptBR })
 }
 
-export function RevenueExpenseChart({ transactions }: RevenueExpenseChartProps) {
-  const data = useMemo(() => aggregateByMonth(transactions), [transactions])
+export function RevenueExpenseChart({ series }: RevenueExpenseChartProps) {
+  const data = useMemo(
+    () =>
+      series.map((item) => ({
+        mes: monthAxisLabel(item.month),
+        receita: item.revenue,
+        despesa: item.expense,
+      })),
+    [series]
+  )
 
-  if (!data.length) {
+  const hasMovement = data.some((item) => item.receita > 0 || item.despesa > 0)
+
+  if (!hasMovement) {
     return (
       <div className="flex h-[260px] items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
         Nenhuma transação encontrada para montar o gráfico.

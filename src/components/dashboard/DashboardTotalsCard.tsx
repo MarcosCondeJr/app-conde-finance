@@ -5,60 +5,59 @@ import {
   Wallet2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { animate } from "motion/react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
-function AnimatedValue({ value }: { value: number | string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (typeof value !== "number" || !node) return;
-
-    const controls = animate(0, value, {
-      duration: 0.9,
-      ease: "easeOut",
-      onUpdate: (current) => {
-        node.textContent = Math.round(current).toLocaleString("pt-BR");
-      },
-    });
-    return () => controls.stop();
-  }, [value]);
-
-  return <span ref={ref}>{typeof value === "number" ? null : value}</span>;
-}
+const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
 
 type TotalCard = {
   title: string;
-  value: number | string;
+  value: string;
   icon: LucideIcon;
   iconClassName: string;
 };
 
-export function DashboardTotalsCard() {
+interface DashboardTotalsCardProps {
+  revenue: number;
+  expense: number;
+  balance: number;
+  transactionCount: number;
+  balanceLabel: string;
+  isLoading?: boolean;
+}
+
+export function DashboardTotalsCard({
+  revenue,
+  expense,
+  balance,
+  transactionCount,
+  balanceLabel,
+  isLoading = false,
+}: DashboardTotalsCardProps) {
   const totals: TotalCard[] = [
     {
       title: "Total de receitas",
-      value: 12,
+      value: currencyFormatter.format(revenue),
       icon: TrendingUp,
       iconClassName: "bg-chart-2/15 text-chart-2",
     },
     {
       title: "Total de despesas",
-      value: 5,
+      value: currencyFormatter.format(expense),
       icon: TrendingDown,
       iconClassName: "bg-destructive/10 text-destructive",
     },
     {
-      title: "Saldo total",
-      value: "R$ 10.000,00",
+      title: balanceLabel,
+      value: currencyFormatter.format(balance),
       icon: DollarSign,
       iconClassName: "bg-primary/10 text-primary",
     },
     {
       title: "Transações este mês",
-      value: 45,
+      value: String(transactionCount),
       icon: Wallet2,
       iconClassName: "bg-muted text-muted-foreground",
     },
@@ -80,7 +79,11 @@ export function DashboardTotalsCard() {
             </CardHeader>
             <CardContent className="px-5">
               <div className="font-display text-3xl font-semibold tracking-tight">
-                <AnimatedValue value={total.value} />
+                {isLoading ? (
+                  <div className="h-8 w-32 animate-pulse rounded bg-muted" />
+                ) : (
+                  total.value
+                )}
               </div>
             </CardContent>
           </Card>

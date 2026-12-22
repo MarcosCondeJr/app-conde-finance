@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/chart"
 
 type Account = {
-  id: string
+  id: number
   name: string
   balance: number
   type?: string
