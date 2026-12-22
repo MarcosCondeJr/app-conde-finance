@@ -1,8 +1,12 @@
 import {
     EllipsisVertical,
     LogOutIcon,
-    UserCircle
+    UserCircle,
+    Users
 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { PATHS } from "@/routes/paths"
+import { usePendingUsersCount } from "@/hooks/useUsers"
 
 import {
   Avatar,
@@ -29,6 +33,9 @@ export function NavUser({ user, logout }: {
 }) {
 
   const [openModalProfile, setOpenModalProfile] = useState(false);
+  const navigate = useNavigate();
+  const pendingCount = usePendingUsersCount();
+  const showPending = Boolean(user?.admin) && pendingCount > 0;
 
   if(!user){
     return;
@@ -46,17 +53,25 @@ export function NavUser({ user, logout }: {
                     hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
                 "
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src="https://github.com/shadcn.png" alt={user.name} />
-                <AvatarFallback className="rounded-lg">
-                {user.name
-                    .split(" ")
-                    .slice(0, 2)
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-8 w-8 rounded-lg">
+                  <AvatarImage src="https://github.com/shadcn.png" alt={user.name} />
+                  <AvatarFallback className="rounded-lg">
+                  {user.name
+                      .split(" ")
+                      .slice(0, 2)
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {showPending && (
+                  <span
+                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-destructive ring-2 ring-background"
+                    aria-label="Cadastros aguardando aprovação"
+                  />
+                )}
+              </div>
               <div className="hidden min-w-0 flex-1 text-left text-sm leading-tight sm:grid">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="text-muted-foreground truncate text-xs">
@@ -93,6 +108,17 @@ export function NavUser({ user, logout }: {
                 <UserCircle />
                 Perfil
               </DropdownMenuItem>
+              {user.admin && (
+                <DropdownMenuItem onClick={() => navigate(PATHS.users)}>
+                  <Users />
+                  Usuários
+                  {pendingCount > 0 && (
+                    <span className="ml-auto rounded-full bg-destructive px-1.5 text-xs font-medium text-white">
+                      {pendingCount}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={logout}>

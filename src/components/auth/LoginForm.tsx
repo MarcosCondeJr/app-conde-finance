@@ -48,7 +48,13 @@ export function LoginForm({
       toast.success("Login efetuado com sucesso!");
       navigate(PATHS.home, { replace: true });
     } catch (err) {
-      applyErrors(err as ApiError, setError);
+      const apiErr = err as ApiError;
+      // 403 no login = cadastro pendente, recusado ou bloqueado
+      if (apiErr?.status === 403) {
+        toast.error(apiErr.title);
+        return;
+      }
+      applyErrors(apiErr, setError);
     }
   }
 
@@ -116,9 +122,6 @@ export function LoginForm({
                   <p className="text-xs text-red-500">
                     {errors.password.message}
                   </p>
-                )}
-                {errors.root?.message && (
-                  <p className="text-sm text-red-500">{errors.root.message}</p>
                 )}
               </Field>
 
