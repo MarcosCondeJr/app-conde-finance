@@ -51,7 +51,7 @@ export function LoginForm({
       const apiErr = err as ApiError;
       // 403 no login = cadastro pendente, recusado ou bloqueado
       if (apiErr?.status === 403) {
-        setError("root", { type: "server", message: apiErr.title });
+        toast.error(apiErr.title);
         return;
       }
       applyErrors(apiErr, setError);
@@ -122,9 +122,6 @@ export function LoginForm({
                   <p className="text-xs text-red-500">
                     {errors.password.message}
                   </p>
-                )}
-                {errors.root?.message && (
-                  <p className="text-sm text-red-500">{errors.root.message}</p>
                 )}
               </Field>
 
