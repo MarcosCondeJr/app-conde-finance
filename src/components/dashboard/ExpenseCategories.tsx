@@ -1,6 +1,5 @@
 "use client"
 
-import { useMemo } from "react"
 import { Pie, PieChart, Cell } from "recharts"
 import type { ChartConfig } from "@/components/ui/chart"
 import {
@@ -10,23 +9,10 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from "@/components/ui/chart"
-
-type Transaction = {
-  id: string
-  amount: number
-  type: "receita" | "despesa"
-  categoryId: string
-}
-
-type Category = {
-  id: string
-  name: string
-  color?: string
-}
+import type { DashboardTopExpenseCategory } from "@/types/dashboard/Dashboard"
 
 interface ExpenseCategoriesProps {
-  transactions: Transaction[]
-  categories: Category[]
+  categories: DashboardTopExpenseCategory[]
 }
 
 const CHART_COLORS = [
@@ -37,43 +23,19 @@ const CHART_COLORS = [
   "var(--dashboard-chart-category-5)",
 ]
 
-export function ExpenseCategoriesChart({
-  transactions,
-  categories,
-}: ExpenseCategoriesProps) {
-  const { data, total, chartConfig } = useMemo(() => {
-    const despesas = transactions.filter((t) => t.type === "despesa")
+export function ExpenseCategoriesChart({ categories }: ExpenseCategoriesProps) {
+  const data = categories.map((category, i) => ({
+    name: category.name,
+    value: category.total,
+    percent: category.percent,
+    fill: CHART_COLORS[i % CHART_COLORS.length],
+  }))
 
-    const map: Record<string, number> = {}
-    despesas.forEach((t) => {
-      map[t.categoryId] = (map[t.categoryId] ?? 0) + t.amount
-    })
+  const total = categories.reduce((acc, category) => acc + category.total, 0)
 
-    const sorted = Object.entries(map)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 5)
-
-    const total = sorted.reduce((acc, [, v]) => acc + v, 0)
-
-    const data = sorted.map(([catId, value], i) => {
-      const cat = categories.find((c) => c.id === catId)
-      return {
-        name: cat?.name ?? catId,
-        value: Math.round(value * 100) / 100,
-        percent: total > 0 ? Math.round((value / total) * 100) : 0,
-        fill: CHART_COLORS[i % CHART_COLORS.length],
-      }
-    })
-
-    const chartConfig: ChartConfig = Object.fromEntries(
-      data.map((d) => [
-        d.name,
-        { label: d.name, color: d.fill },
-      ])
-    )
-
-    return { data, total, chartConfig }
-  }, [transactions, categories])
+  const chartConfig: ChartConfig = Object.fromEntries(
+    data.map((d) => [d.name, { label: d.name, color: d.fill }])
+  )
 
   const totalFormatado = new Intl.NumberFormat("pt-BR", {
     style: "currency",

@@ -1,25 +1,23 @@
-import { useMemo, type ReactNode } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BalanceAccountChart } from "@/components/dashboard/BalanceAccountChart";
+import { BalanceScopeFilter } from "@/components/dashboard/BalanceScopeFilter";
 import { ChartContainar } from "@/components/dashboard/ChartContainar";
 import { DashboardTotalsCard } from "@/components/dashboard/DashboardTotalsCard";
 import { ExpenseCategoriesChart } from "@/components/dashboard/ExpenseCategories";
 import { RevenueExpenseChart } from "@/components/dashboard/RevenueExpenseChart";
-import { useAccount } from "@/hooks/useAccount";
-import { useCategory } from "@/hooks/useCategory";
-import { useTransaction } from "@/hooks/useTransaction";
-import { isRevenue } from "@/utils/transaction";
+import { Input } from "@/components/ui/input";
+import { useDashboard } from "@/hooks/useDashboard";
+import type { BalanceScope } from "@/types/dashboard/Dashboard";
+import { balanceForScope } from "@/utils/dashboard";
+import { currentMonth, formatMonthLabel } from "@/utils/month";
 
-function parseCurrencyNumber(value?: string) {
-  const normalizedValue = String(value ?? "0")
-    .replace(/\./g, "")
-    .replace(",", ".");
-  const parsedValue = Number(normalizedValue);
-  return Number.isNaN(parsedValue) ? 0 : parsedValue;
-}
+const BALANCE_LABELS: Record<BalanceScope, string> = {
+  all: "Saldo total",
+  accounts: "Saldo em contas",
+  savings: "Total em caixinhas",
+};
 
 function FadeIn({ delay = 0, children }: { delay?: number; children: ReactNode }) {
   return (
@@ -36,77 +34,90 @@ function FadeIn({ delay = 0, children }: { delay?: number; children: ReactNode }
 export default function DashboardPage() {
   const { user } = useAuth();
   const firstName = user?.name?.split(" ")[0] ?? "";
-  const monthLabel = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR });
-  const { accounts, isLoading: isLoadingAccounts } = useAccount();
-  const { categories, isLoading: isLoadingCategories } = useCategory();
-  const { transactions, isLoading: isLoadingTransactions } = useTransaction();
+  const [month, setMonth] = useState(currentMonth());
+  const [scope, setScope] = useState<BalanceScope>("all");
+  const { dashboard, isLoading } = useDashboard(month);
+
+  const activeAccounts = useMemo(
+    () => (dashboard?.accounts ?? []).filter((account) => account.active),
+    [dashboard]
+  );
 
   const accountChartData = useMemo(
     () =>
-      accounts.map((account) => ({
+      activeAccounts.map((account) => ({
         id: account.id,
-        name: account.description || account.bank.name,
-        balance: parseCurrencyNumber(account.balance),
+        name: account.description || account.bankName,
+        balance: balanceForScope(account, scope),
       })),
-    [accounts]
+    [activeAccounts, scope]
   );
 
-  const categoryChartData = useMemo(
-    () =>
-      categories.map((category) => ({
-        id: category.id,
-        name: category.name,
-      })),
-    [categories]
+  const scopedBalance = useMemo(
+    () => accountChartData.reduce((acc, account) => acc + account.balance, 0),
+    [accountChartData]
   );
 
-  const transactionChartData = useMemo(
-    () =>
-      transactions.map((transaction) => ({
-        id: transaction.id,
-        amount: parseCurrencyNumber(transaction.amount),
-        type:
-          isRevenue(transaction)
-            ? "receita"
-            : "despesa" as "receita" | "despesa",
-        date: transaction.transactionDate,
-        categoryId: transaction.category.id,
-      })),
-    [transactions]
-  );
+  const monthLabel = formatMonthLabel(month);
 
   return (
     <div className="space-y-8">
       <FadeIn>
-        <p className="text-sm font-medium text-primary">
-          {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
-        </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight">
-          {firstName ? `Olá, ${firstName}` : "Olá"}
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          Um resumo rápido do seu dinheiro.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium capitalize text-primary">{monthLabel}</p>
+            <h1 className="font-display text-4xl font-semibold tracking-tight">
+              {firstName ? `Olá, ${firstName}` : "Olá"}
+            </h1>
+            <p className="mt-1 text-muted-foreground">
+              Um resumo rápido do seu dinheiro.
+            </p>
+          </div>
+          <div className="w-44">
+            <Input
+              type="month"
+              aria-label="Mês do dashboard"
+              max={currentMonth()}
+              value={month}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next && next <= currentMonth()) setMonth(next);
+              }}
+            />
+          </div>
+        </div>
       </FadeIn>
 
       <FadeIn delay={0.08}>
-        <DashboardTotalsCard />
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <BalanceScopeFilter value={scope} onChange={setScope} />
+          </div>
+          <DashboardTotalsCard
+            revenue={dashboard?.totals.revenue ?? 0}
+            expense={dashboard?.totals.expense ?? 0}
+            balance={scopedBalance}
+            transactionCount={dashboard?.totals.transactionCount ?? 0}
+            balanceLabel={BALANCE_LABELS[scope]}
+            isLoading={isLoading}
+          />
+        </div>
       </FadeIn>
 
       <FadeIn delay={0.16}>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <ChartContainar
             title="Receitas x despesas"
-            description="Evolução mensal das movimentações cadastradas."
-            isLoading={isLoadingTransactions}
+            description="Últimos 6 meses até o mês escolhido."
+            isLoading={isLoading}
           >
-            <RevenueExpenseChart transactions={transactionChartData} />
+            <RevenueExpenseChart series={dashboard?.monthlySeries ?? []} />
           </ChartContainar>
 
           <ChartContainar
             title="Saldo por conta"
-            description="Comparativo de saldo atual entre suas contas."
-            isLoading={isLoadingAccounts}
+            description="Comparativo de saldo atual entre suas contas ativas."
+            isLoading={isLoading}
           >
             <BalanceAccountChart accounts={accountChartData} />
           </ChartContainar>
@@ -116,13 +127,10 @@ export default function DashboardPage() {
       <FadeIn delay={0.24}>
         <ChartContainar
           title="Despesas por categoria"
-          description="Top 5 categorias com maior volume de despesas."
-          isLoading={isLoadingTransactions || isLoadingCategories}
+          description="Top 5 categorias com maior volume de despesas no mês."
+          isLoading={isLoading}
         >
-          <ExpenseCategoriesChart
-            transactions={transactionChartData}
-            categories={categoryChartData}
-          />
+          <ExpenseCategoriesChart categories={dashboard?.topExpenseCategories ?? []} />
         </ChartContainar>
       </FadeIn>
     </div>
