@@ -13,6 +13,8 @@ import CategoryPage from "@/pages/CategoryPage";
 import TransactionPage from "@/pages/TransactionPage";
 import RecurringExpensePage from "@/pages/RecurringExpensePage";
 import MonthlyBalancePage from "@/pages/MonthlyBalancePage";
+import UsersPage from "@/pages/UsersPage";
+import AdminRoute from "./AdminRoute";
 
 export const router = createBrowserRouter([
     { path: "/", element: <Navigate to={PATHS.home} replace /> },
@@ -38,6 +40,12 @@ export const router = createBrowserRouter([
                     { path: PATHS.transactions, element: <TransactionPage /> },
                     { path: PATHS.recurring, element: <RecurringExpensePage /> },
                     { path: PATHS.balance, element: <MonthlyBalancePage /> },
+                    {
+                        element: <AdminRoute />,
+                        children: [
+                            { path: PATHS.users, element: <UsersPage /> },
+                        ],
+                    },
                 ]
             }
         ]
